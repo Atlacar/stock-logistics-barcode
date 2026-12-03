@@ -55,11 +55,11 @@ class ProductProduct(models.Model):
 
     @api.model
     def _search(self, domain, *args, **kwargs):
-        domain = Domain(domain).map_conditions(self._get_barcode_condition)
+        domain = Domain(domain).map_conditions(self._map_barcode_condition)
         return super()._search(domain, *args, **kwargs)
 
     @api.model
-    def _get_barcode_condition(self, condition):
+    def _map_barcode_condition(self, condition):
         """Search every barcode of the product instead of the main one only.
 
         Conditions on an empty value (``barcode = False`` / ``barcode != False``)

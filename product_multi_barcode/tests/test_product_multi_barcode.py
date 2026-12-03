@@ -77,6 +77,17 @@ class TestProductMultiBarcode(TransactionCase):
             ]
         )
         self.assertEqual(len(products), 2)
+        products = self.product.search(
+            [("product_tmpl_id", "any", [("name", "=", self.product_1.name)])]
+        )
+        self.assertIn(self.product_1, products)
+
+    def test_search_with_internal_domain_operator(self):
+        self.product_1.barcode_ids = [(0, 0, {"name": self.valid_barcode_1})]
+        domain = Domain(
+            "product_tmpl_id", "any!", [("name", "=", "no-such-product-name")]
+        ) | Domain("barcode", "=", self.valid_barcode_1)
+        self.assertEqual(self.product.search(domain), self.product_1)
 
     def test_search_empty_barcode(self):
         """Empty-value conditions keep targeting the main barcode."""
