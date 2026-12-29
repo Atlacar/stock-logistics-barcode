@@ -3,7 +3,7 @@
 {
     "name": "Multiple barcodes on products - Barcode app",
     "summary": "Scan any barcode of a product in the Enterprise Barcode app",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "license": "AGPL-3",
     "author": "hentai",
     "website": "https://hentai.ml",
