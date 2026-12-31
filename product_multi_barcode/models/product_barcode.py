@@ -54,6 +54,23 @@ class ProductBarcode(models.Model):
         ):
             rec.product_id = rec.product_tmpl_id.product_variant_ids[0]
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        barcodes = super().create(vals_list)
+        barcodes._invalidate_barcode_order()
+        return barcodes
+
+    def write(self, vals):
+        res = super().write(vals)
+        if "sequence" in vals:
+            self._invalidate_barcode_order()
+        return res
+
+    def _invalidate_barcode_order(self):
+        """The main barcode is the first line: the cached lines keep their old order,
+        so it did not change until some later, unrelated save."""
+        self.product_id.invalidate_recordset(["barcode_ids"], flush=False)
+
     def _get_domain_check_duplicates(self):
         return [("id", "not in", self.ids), ("name", "in", self.mapped("name"))]
 

@@ -29,6 +29,30 @@ class TestProductMultiBarcode(TransactionCase):
         self.assertEqual(len(self.product_1.barcode_ids), 1)
         self.assertEqual(self.product_1.barcode_ids.name, self.product_1.barcode)
 
+    def test_main_barcode_follows_the_order_of_the_list(self):
+        """As saved by the form: the new line is dragged above the main one."""
+        self.product_1.barcode = self.valid_barcode_1
+        line = self.product_1.barcode_ids
+        self.product_1.write(
+            {
+                "barcode_ids": [
+                    (0, 0, {"name": self.valid_barcode2_1, "sequence": 0}),
+                    (1, line.id, {"sequence": 1}),
+                ]
+            }
+        )
+        self.assertEqual(self.product_1.barcode, self.valid_barcode2_1)
+        # and back, by the order alone
+        self.product_1.barcode_ids.filtered(lambda b: b != line).sequence = 2
+        self.assertEqual(self.product_1.barcode, self.valid_barcode_1)
+        # the main barcode edited: its own line is the one renamed
+        self.product_1.barcode = self.valid_barcode_2
+        self.assertEqual(line.name, self.valid_barcode_2)
+        self.assertEqual(
+            self.product_1.barcode_ids.mapped("name"),
+            [self.valid_barcode_2, self.valid_barcode2_1],
+        )
+
     def test_set_incorrect_barcode(self):
         self.product_1.barcode = self.valid_barcode_1
         # Insert duplicated EAN13
